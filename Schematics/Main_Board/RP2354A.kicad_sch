@@ -4688,10 +4688,6 @@
 		(uuid "894c89e3-111f-4e78-92fd-098c79c4ac32")
 	)
 	(no_connect
-		(at 111.76 109.22)
-		(uuid "9bdd01fb-566a-47b9-9227-204eb33d30c3")
-	)
-	(no_connect
 		(at 111.76 180.34)
 		(uuid "b848a1fa-b177-4219-b606-bbf853045ba4")
 	)
@@ -4804,6 +4800,16 @@
 			(type default)
 		)
 		(uuid "1366a771-dcbc-4230-bdf9-db9f7549d917")
+	)
+	(wire
+		(pts
+			(xy 134.62 99.06) (xy 111.76 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1fe785cb-8ecb-4434-aea7-3528a8a3155d")
 	)
 	(wire
 		(pts
@@ -6197,7 +6203,7 @@
 	)
 	(global_label "VGE_SCL"
 		(shape output)
-		(at 111.76 99.06 0)
+		(at 134.62 99.06 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6207,7 +6213,7 @@
 		)
 		(uuid "abf06d12-9e46-44e6-bcdb-3b84fb37b47e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 111.76 99.06 0)
+			(at 134.62 99.06 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9624,7 +9630,7 @@
 				)
 			)
 		)
-		(property "Footprint" "PU_Lib:SW_100SP1T1B4M2QE"
+		(property "Footprint" "PU_Lib:RP2350A_QFN-60_EP_7.75x7.75_Pitch0.4mm"
 			(at 87.63 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -10518,7 +10524,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Connector_PinHeader_1.00mm:PinHeader_1x14_P1.00mm_Vertical"
 			(at 208.28 41.91 0)
 			(hide yes)
 			(show_name no)
