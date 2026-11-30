@@ -60,13 +60,13 @@
           "hatch_smoothing_level": 0,
           "hatch_smoothing_value": 0.1,
           "hatch_thickness": 1.0,
-          "min_clearance": 0.0,
+          "min_clearance": 0.2032,
           "min_island_area": 10.0,
-          "min_thickness": 0.25,
+          "min_thickness": 0.2032,
           "pad_connection": 1,
           "remove_islands": 0,
-          "thermal_relief_gap": 0.5,
-          "thermal_relief_spoke_width": 0.5
+          "thermal_relief_gap": 0.4572,
+          "thermal_relief_spoke_width": 0.4572
         }
       },
       "diff_pair_dimensions": [
@@ -546,7 +546,7 @@
     "page_layout_descr_file": ""
   },
   "schematic": {
-    "annotate_start_num": 0,
+    "annotate_start_num": 100,
     "annotation": {
       "method": 0,
       "sort_order": 0
@@ -663,7 +663,7 @@
         "uuid": "c86b8f09-0c8d-4af3-b75d-3e3808973907"
       }
     ],
-    "used_designators": "R1-45,R51-53,B1,J1-7,JP1-11,SW1-4,X1,S1-2,Q1,C1-70,C74-78,U1-16,D1-8,#PWR1-100,#PWR133-146,#PWR152-181,#PWR326-327,L1-14,FB1-8,FB11,Y1",
+    "used_designators": "R1-45,R51-53,R105-121,R136-152,R201-217,B1,J1-7,J101-102,J105-106,J201-202,JP1-11,JP101-102,JP201-202,SW1-4,SW101-104,SW201-203,X1,S1-2,Q1,C1-70,C74-78,C110-113,C117-175,C201-243,U1-16,U108-115,U201-206,D1-8,D104-107,D201-202,#PWR1-100,#PWR133-146,#PWR152-255,#PWR326-327,L1-14,L101-112,L201-208,FB1-11,FB103-108,FB201-206,Y1",
     "variants": []
   },
   "sheets": [
