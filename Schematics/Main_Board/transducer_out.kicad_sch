@@ -16734,7 +16734,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "PU_Lib:SW_100SP1T1B4M2QE"
+		(property "Footprint" "PU_Lib:SW_JS102011SCQN_NEW"
 			(at 303.53 224.79 0)
 			(hide yes)
 			(show_name no)
@@ -19430,7 +19430,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "PU_Lib:SW_100SP1T1B4M2QE"
+		(property "Footprint" "PU_Lib:SW_JS102011SCQN_NEW"
 			(at 242.57 196.85 0)
 			(hide yes)
 			(show_name no)
@@ -21669,7 +21669,7 @@
 				)
 			)
 		)
-		(property "Footprint" "PU_Lib:SW_100SP1T1B4M2QE"
+		(property "Footprint" "PU_Lib:SW_JS102011SCQN_NEW"
 			(at 247.65 97.79 0)
 			(hide yes)
 			(show_name no)
