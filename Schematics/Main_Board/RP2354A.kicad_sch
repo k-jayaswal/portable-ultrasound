@@ -6207,7 +6207,7 @@
 			)
 		)
 	)
-	(global_label "VGE_SCL"
+	(global_label "VGE_SDA"
 		(shape output)
 		(at 134.62 99.06 0)
 		(fields_autoplaced yes)
@@ -6219,7 +6219,7 @@
 		)
 		(uuid "abf06d12-9e46-44e6-bcdb-3b84fb37b47e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 134.62 99.06 0)
+			(at 145.6485 99.06 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
