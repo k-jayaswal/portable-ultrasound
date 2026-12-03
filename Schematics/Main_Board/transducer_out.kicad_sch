@@ -6261,6 +6261,10 @@
 		(uuid "4d3340e5-fb77-4aad-802d-7665ef76d9db")
 	)
 	(no_connect
+		(at 36.83 87.63)
+		(uuid "6f204c53-fdf0-4cf3-bda4-52152be2bfdf")
+	)
+	(no_connect
 		(at 290.83 201.93)
 		(uuid "95534543-616f-4ff5-ab8f-b887c27ecd26")
 	)
@@ -6291,6 +6295,10 @@
 	(no_connect
 		(at 255.27 201.93)
 		(uuid "ce8ab817-1f9a-47dc-91ac-68220de9290b")
+	)
+	(no_connect
+		(at 36.83 85.09)
+		(uuid "de953766-7953-4519-b853-8ee9b33e0f12")
 	)
 	(no_connect
 		(at 255.27 222.25)
@@ -15339,86 +15347,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:Conn_01x02_Pin")
-		(at 31.75 85.09 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "71306666-f442-40eb-8a64-6e27b68a7f2d")
-		(property "Reference" "J202"
-			(at 32.385 80.01 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "Conn_01x02_Pin"
-			(at 32.385 82.55 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x01_P2.54mm_Vertical"
-			(at 31.75 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 31.75 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Generic connector, single row, 01x02, script generated"
-			(at 31.75 85.09 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "e46fffa8-f9a7-4306-8355-0b0df3026d8f")
-		)
-		(pin "1"
-			(uuid "cc1d9271-158e-44cb-aa70-e481b1108ea0")
-		)
-		(instances
-			(project "Main_Board"
-				(path "/c86b8f09-0c8d-4af3-b75d-3e3808973907/16d51cbf-ea56-46fd-b854-71c215d4041c"
-					(reference "J202")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:FerriteBead")
 		(at 152.4 167.64 90)
 		(unit 1)
@@ -22940,7 +22868,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x01_P2.54mm_Vertical"
+		(property "Footprint" "PU_Lib:BNC_Female"
 			(at 31.75 43.18 0)
 			(hide yes)
 			(show_name no)
