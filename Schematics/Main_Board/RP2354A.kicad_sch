@@ -5933,30 +5933,6 @@
 			)
 		)
 	)
-	(global_label "VGE_G"
-		(shape input)
-		(at 111.76 93.98 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "382e6a69-40d5-4770-b0bf-6c174714c5f7")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 120.4904 93.98 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-	)
 	(global_label "CLK_12"
 		(shape input)
 		(at 113.03 154.94 0)
@@ -6018,6 +5994,30 @@
 		(uuid "5ecf25ea-2b76-4631-a23d-1aadf67e1691")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 111.76 170.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
+	(global_label "CLK_DAC"
+		(shape output)
+		(at 111.76 93.98 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "602e2f47-34f5-4089-b574-960129181d04")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 122.9095 93.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
