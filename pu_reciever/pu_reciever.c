@@ -69,7 +69,13 @@ int get_gain(uint32_t time){
     gain = exp(mu*dist)
 }
 
+void update_screen(void){ // Brandon's Stuff
 
+}
+
+void send_pulse(void){ // Kuhu's stuff
+
+}
 
 int main()
 {
