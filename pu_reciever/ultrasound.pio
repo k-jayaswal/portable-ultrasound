@@ -1,0 +1,81 @@
+;
+; ultrasound.pio  --  PIO programs for the portable-ultrasound receiver board (RP2354A)
+;
+; NEW FILE (replaces the unused SDK "blink.pio" template in CMakeLists.txt).
+; Two state machines live in the SAME PIO block so they can share IRQ flag 0:
+;
+;   tx_pulse   : generates the bipolar transmit burst + damping with cycle-exact timing
+;   adc_capture: captures the ADC3910D065 10-bit DDR parallel bus, synchronised to DCLK
+;
+; Both programs assume the state machine runs at the full system clock (clkdiv = 1).
+;
+
+; -----------------------------------------------------------------------------
+; tx_pulse
+; -----------------------------------------------------------------------------
+; Pins (see pu_reciever.c):
+;   side-set bit 0 -> GPIO22 TX_POS     side-set bit 1 -> GPIO23 TX_NEG
+;   set      bit 0 -> GPIO27 TX_DAMP    set      bit 1 -> GPIO28 TX_OE
+;
+; Board logic (U101/U104/U107 + MD1213 truth table, DS20005713B Table 1-1):
+;   TX_POS=1            -> U102 INA=1 -> OUTA=VL -> P-FET on  -> +24 V on the transducer
+;   TX_NEG=1 (POS=0)    -> U102 INB=0 -> OUTB=VH -> N-FET on  -> -24 V on the transducer
+;   TX_DAMP=1           -> U105 both FETs on (transducer clamped to GND), POS/NEG gated off
+;   TX_OE=0             -> all MD1213 outputs in the "off" state, regardless of inputs
+;
+; Protocol (CPU -> TX FIFO):
+;   once at start-up : half-period loop count  (= half_period_cycles - 3)
+;   every pulse      : word 1 = number of cycles - 1
+;                      word 2 = damping loop count (each loop = 8 clocks)
+;
+.program tx_pulse
+.side_set 2                         ; 2 side-set bits -> 3 delay bits remain (max [7])
+public entry:
+    pull block              side 0b00   ; one-time: half-period count
+    mov isr, osr            side 0b00   ; keep it in ISR (this SM never uses IN/PUSH)
+.wrap_target
+    pull block              side 0b00   ; wait for a trigger: (cycles - 1)
+    mov x, osr              side 0b00
+    set pins, 0b10          side 0b00   ; TX_OE = 1, TX_DAMP = 0
+    set y, 31               side 0b00
+oe_wait:                                ; 32 x 8 = 256 clocks (~1.7 us at 150 MHz) output-enable
+    jmp y-- oe_wait         side 0b00 [7]   ; setup time (MD1213 tPOE is only 9 ns)
+    irq set 0               side 0b00   ; t = 0: release the ADC capture state machine
+burst:
+    mov y, isr              side 0b01 [1]   ; POS half-cycle: 2 + (Y+1) = Y+3 clocks
+pos_lp:
+    jmp y-- pos_lp          side 0b01
+    mov y, isr              side 0b10       ; NEG half-cycle: 1 + (Y+1) + 1 = Y+3 clocks
+neg_lp:
+    jmp y-- neg_lp          side 0b10
+    jmp x-- burst           side 0b10
+    set pins, 0b11          side 0b00   ; POS/NEG off, TX_DAMP = 1 (OE stays 1)
+    pull block              side 0b00   ; damping loop count (already queued by the CPU)
+    mov y, osr              side 0b00
+damp_lp:
+    jmp y-- damp_lp         side 0b00 [7]
+    set pins, 0b00          side 0b00   ; TX_DAMP = 0, TX_OE = 0 -> all pulser FETs off for receive
+.wrap
+
+; -----------------------------------------------------------------------------
+; adc_capture
+; -----------------------------------------------------------------------------
+; ADC3910D065 default interface (SBASAD1A Table 6-4 / Figure 5-1): DDR, 10 lanes, two's complement.
+; Channel A is output around the DCLK RISING edge and channel B around the FALLING edge; each data
+; eye is centred on its DCLK edge (tDE/tDL ~ -/+ Ts/4). Data bits A0..A9 are on lanes D2..D11.
+;
+; IN base = GPIO0 (ADC D0..D11 on GPIO0..GPIO11); DCLK is on GPIO24.
+; The ADC sample clock is clk_sys/8, so one DCLK period = exactly 8 PIO clocks. The DCLK edge is
+; detected, then the data is sampled 3 clocks later, i.e. 1 clock before the middle of the next
+; data eye (worst-case error +/-1 clock = 6.7 ns against an eye half-width of ~12 ns at 18.75 MSPS).
+; Autopush every 24 bits, shift left -> each 32-bit word = (chanA << 12) | chanB (raw 12-pin values).
+;
+.program adc_capture
+    wait 1 irq 0                    ; wait for the TX state machine to fire (flag auto-clears)
+    wait 1 gpio 24                  ; get into the DCLK-high phase so the next wait sees a real edge
+.wrap_target
+    wait 0 gpio 24          [2]     ; DCLK falling edge detected at clock k
+    in pins, 12                     ; k+3 : channel A (eye centred on the next rising edge, k+4)
+    wait 1 gpio 24          [2]     ; k+4 : DCLK is already high -> passes immediately
+    in pins, 12                     ; k+7 : channel B (eye centred on the next falling edge, k+8)
+.wrap

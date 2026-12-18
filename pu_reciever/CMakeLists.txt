@@ -41,11 +41,14 @@ pico_set_program_name(pu_reciever "pu_reciever")
 pico_set_program_version(pu_reciever "0.1")
 
 # Generate PIO header
-pico_generate_pio_header(pu_reciever ${CMAKE_CURRENT_LIST_DIR}/blink.pio)
+# CHANGE: ultrasound.pio (TX pulse + ADC capture programs) replaces the unused blink.pio template
+pico_generate_pio_header(pu_reciever ${CMAKE_CURRENT_LIST_DIR}/ultrasound.pio)
 
 # Modify the below lines to enable/disable output over UART/USB
+# CHANGE: USB CDC stdio enabled (the board's USB-C connects to the RP2354A USB pins) for status
+#         printf()s. UART stays off: GPIO0/1 are ADC data lines on this board.
 pico_enable_stdio_uart(pu_reciever 0)
-pico_enable_stdio_usb(pu_reciever 0)
+pico_enable_stdio_usb(pu_reciever 1)
 
 # Add the standard library to the build
 target_link_libraries(pu_reciever
@@ -57,10 +60,14 @@ target_include_directories(pu_reciever PRIVATE
 )
 
 # Add any user requested libraries
-target_link_libraries(pu_reciever 
-        hardware_i2c
+# CHANGE: hardware_i2c removed (DAC is bit-banged, see pu_reciever.c change 7);
+#         hardware_dma (ADC capture), hardware_spi (LCD) and hardware_adc (battery) added.
+target_link_libraries(pu_reciever
         hardware_pio
         hardware_clocks
+        hardware_dma
+        hardware_spi
+        hardware_adc
         )
 
 pico_add_extra_outputs(pu_reciever)

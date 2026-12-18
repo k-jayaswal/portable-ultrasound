@@ -1,4 +1,4 @@
-# Install script for directory: C:/Users/lfries/.pico-sdk/sdk/2.3.1/src/rp2_common/pico_malloc
+# Install script for directory: C:/Users/bspiller/.pico-sdk/sdk/2.3.1/src/rp2_common/pico_malloc
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -34,12 +34,12 @@ endif()
 
 # Set path to fallback-tool for dependency-resolution.
 if(NOT DEFINED CMAKE_OBJDUMP)
-  set(CMAKE_OBJDUMP "C:/Users/lfries/.pico-sdk/toolchain/15_2_Rel1/bin/arm-none-eabi-objdump.exe")
+  set(CMAKE_OBJDUMP "C:/Users/bspiller/.pico-sdk/toolchain/15_2_Rel1/bin/arm-none-eabi-objdump.exe")
 endif()
 
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
 if(CMAKE_INSTALL_LOCAL_ONLY)
-  file(WRITE "C:/Users/lfries/OneDrive - Olin College of Engineering/Semester 5/Eclectronics/pu_reciever/build/pico-sdk/src/rp2_common/pico_malloc/install_local_manifest.txt"
+  file(WRITE "C:/Users/bspiller/Desktop/portable-ultrasound/pu_reciever/build/pico-sdk/src/rp2_common/pico_malloc/install_local_manifest.txt"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")
 endif()
