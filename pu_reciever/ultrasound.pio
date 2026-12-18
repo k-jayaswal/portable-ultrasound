@@ -5,7 +5,8 @@
 ; Two state machines live in the SAME PIO block so they can share IRQ flag 0:
 ;
 ;   tx_pulse   : generates the bipolar transmit burst + damping with cycle-exact timing
-;   adc_capture: captures the ADC3910D065 10-bit DDR parallel bus, synchronised to DCLK
+;   adc_capture_late / adc_capture_early: capture the ADC3910D065 10-bit DDR parallel bus (channel A),
+;                synchronised to DCLK; two sampling phases, chosen at start-up
 ;
 ; Both programs assume the state machine runs at the full system clock (clkdiv = 1).
 ;
@@ -38,7 +39,7 @@ public entry:
     mov x, osr              side 0b00
     set pins, 0b10          side 0b00   ; TX_OE = 1, TX_DAMP = 0
     set y, 31               side 0b00
-oe_wait:                                ; 32 x 8 = 256 clocks (~1.7 us at 150 MHz) output-enable
+oe_wait:                                ; 32 x 8 = 256 clocks (~1.0 us at 250 MHz) output-enable
     jmp y-- oe_wait         side 0b00 [7]   ; setup time (MD1213 tPOE is only 9 ns)
     irq set 0               side 0b00   ; t = 0: release the ADC capture state machine
 burst:
@@ -58,24 +59,40 @@ damp_lp:
 .wrap
 
 ; -----------------------------------------------------------------------------
-; adc_capture
+; adc_capture_late / adc_capture_early
 ; -----------------------------------------------------------------------------
+; CHANGE (41.67 MSPS version): the ADC clock is now clk_sys/6 (250 MHz / 6), so one DCLK period is
+; exactly 6 PIO clocks (T = 4 ns, Ts = 24 ns). Only channel A (the signal channel) is captured.
+;
 ; ADC3910D065 default interface (SBASAD1A Table 6-4 / Figure 5-1): DDR, 10 lanes, two's complement.
-; Channel A is output around the DCLK RISING edge and channel B around the FALLING edge; each data
-; eye is centred on its DCLK edge (tDE/tDL ~ -/+ Ts/4). Data bits A0..A9 are on lanes D2..D11.
+; Channel A is output around the DCLK RISING edge, channel B around the FALLING edge; each data eye
+; is centred on its DCLK edge, half-width ~0.9 * Ts/4 (tDE/tDL: +/-3.4 ns at 65 MSPS, +/-9 ns at
+; 25 MSPS) -> about +/-5.3 ns = 1.33 PIO clocks at 41.67 MSPS. Data bits A0..A9 are on lanes D2..D11.
 ;
-; IN base = GPIO0 (ADC D0..D11 on GPIO0..GPIO11); DCLK is on GPIO24.
-; The ADC sample clock is clk_sys/8, so one DCLK period = exactly 8 PIO clocks. The DCLK edge is
-; detected, then the data is sampled 3 clocks later, i.e. 1 clock before the middle of the next
-; data eye (worst-case error +/-1 clock = 6.7 ns against an eye half-width of ~12 ns at 18.75 MSPS).
-; Autopush every 24 bits, shift left -> each 32-bit word = (chanA << 12) | chanB (raw 12-pin values).
+; IN base = GPIO0 (ADC D0..D11 on GPIO0..GPIO11); DCLK is on GPIO24. Data and DCLK pass through
+; identical 2-flop input synchronisers, so their relative timing is preserved.
 ;
-.program adc_capture
+; The loop detects each DCLK FALLING edge f (seen at PIO clock k, i.e. f + eps with 0 <= eps < T)
+; and samples channel A, whose eye is centred on the rising edge f + 3T:
+;   late  : sample at k+3 -> error = eps       in [0, +T)
+;   early : sample at k+2 -> error = eps - T   in [-T, 0)
+; Each loop goes back to "wait 0" at k+4, while DCLK is certainly high, so every falling edge is a
+; genuine detection (no drift, no dependence on loop timing). The CPU measures both variants at
+; start-up and keeps the one with the cleaner data (the one nearer the centre of the eye).
+; Autopush every 24 bits, shift left -> each 32-bit word = (sample[n] << 12) | sample[n+1].
+;
+.program adc_capture_late
     wait 1 irq 0                    ; wait for the TX state machine to fire (flag auto-clears)
     wait 1 gpio 24                  ; get into the DCLK-high phase so the next wait sees a real edge
 .wrap_target
-    wait 0 gpio 24          [2]     ; DCLK falling edge detected at clock k
-    in pins, 12                     ; k+3 : channel A (eye centred on the next rising edge, k+4)
-    wait 1 gpio 24          [2]     ; k+4 : DCLK is already high -> passes immediately
-    in pins, 12                     ; k+7 : channel B (eye centred on the next falling edge, k+8)
-.wrap
+    wait 0 gpio 24          [2]     ; k   : DCLK falling edge seen
+    in pins, 12                     ; k+3 : channel A
+.wrap                               ; k+4 : back to the wait (DCLK high) -> next edge at k+6
+
+.program adc_capture_early
+    wait 1 irq 0
+    wait 1 gpio 24
+.wrap_target
+    wait 0 gpio 24          [1]     ; k   : DCLK falling edge seen
+    in pins, 12             [1]     ; k+2 : channel A
+.wrap                               ; k+4 : back to the wait (DCLK high) -> next edge at k+6

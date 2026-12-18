@@ -40,6 +40,26 @@ add_executable(pu_reciever pu_reciever.c )
 pico_set_program_name(pu_reciever "pu_reciever")
 pico_set_program_version(pu_reciever "0.1")
 
+# CHANGE: system clock raised from 150 MHz to 250 MHz so the ADC can be clocked at
+#         clk_sys / 6 = 41.67 MSPS (>= 41 MSPS requested).
+#   PLL_SYS: 12 MHz XOSC x 125 = 1500 MHz VCO (750..1600 MHz allowed) / 6 / 1 = 250 MHz.
+#   250 MHz is above the RP2350's 150 MHz rating, so the core regulator is raised to 1.20 V
+#   (SDK runtime_init_clocks does this before switching clk_sys; 1.20 V is inside the range the
+#   regulator allows without unlocking, max 1.30 V).
+target_compile_definitions(pu_reciever PRIVATE
+        SYS_CLK_HZ=250000000
+        PLL_SYS_VCO_FREQ_HZ=1500000000
+        PLL_SYS_POSTDIV1=6
+        PLL_SYS_POSTDIV2=1
+        SYS_CLK_VREG_VOLTAGE_AUTO_ADJUST=1
+        SYS_CLK_VREG_VOLTAGE_MIN=VREG_VOLTAGE_1_20
+        )
+
+# CHANGE: run the whole program from SRAM. The image is copied from flash before the clocks are
+#   raised; afterwards flash is never read, so the 250 MHz clk_sys does not overclock the flash
+#   interface (its divider is left at the boot ROM setting), and code timing has no XIP cache misses.
+pico_set_binary_type(pu_reciever copy_to_ram)
+
 # Generate PIO header
 # CHANGE: ultrasound.pio (TX pulse + ADC capture programs) replaces the unused blink.pio template
 pico_generate_pio_header(pu_reciever ${CMAKE_CURRENT_LIST_DIR}/ultrasound.pio)
